@@ -22,14 +22,17 @@
         "target": "portable",
         "arch": ["x64", "ia32"]
       }
-    ],
-    "artifactName": "solvane-${version}-win7-8-${arch}-${target}.${ext}"
+    ]
   },
   "nsis": {
+    "artifactName": "solvane-${version}-win7-8-${arch}-setup.${ext}",
     "oneClick": false,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "shortcutName": "solvane"
+  },
+  "portable": {
+    "artifactName": "solvane-${version}-win7-8-${arch}-portable.${ext}"
   }
 }

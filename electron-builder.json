@@ -22,14 +22,17 @@
         "target": "portable",
         "arch": ["x64", "arm64"]
       }
-    ],
-    "artifactName": "solvane-${version}-win10-11-${arch}-${target}.${ext}"
+    ]
   },
   "nsis": {
+    "artifactName": "solvane-${version}-win10-11-${arch}-setup.${ext}",
     "oneClick": false,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "shortcutName": "solvane"
+  },
+  "portable": {
+    "artifactName": "solvane-${version}-win10-11-${arch}-portable.${ext}"
   }
 }
