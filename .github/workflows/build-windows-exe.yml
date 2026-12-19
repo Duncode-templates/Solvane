@@ -1,0 +1,170 @@
+name: Build & Publish solvane Windows Releases
+
+on:
+  push:
+    branches: [main, master]
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag (example: v1.0.1). Leave blank to use package.json version."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  deployments: write
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-win10-11:
+    name: Windows 10 & 11 (x64 / ARM64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Electron 33 & electron-builder 25 (Windows 10/11)
+        run: npm install --no-save --no-audit --no-fund electron@33 electron-builder@25
+
+      - name: Build web bundle for Electron
+        env:
+          ELECTRON_BUILD: "true"
+        run: npm run build
+
+      - name: Package Windows 10 & 11 EXEs (NSIS + Portable)
+        run: npx electron-builder --win --config electron-builder.json --publish never
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $out = "release/win10-11/SHA256SUMS-win10-11.txt"
+          Get-ChildItem -Path "release/win10-11" -Filter "*.exe" | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $_.FullName).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Set-Content -Path $out -Encoding UTF8
+
+      - name: Upload Windows 10 & 11 build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solvane-windows-10-11
+          if-no-files-found: error
+          path: |
+            release/win10-11/*.exe
+            release/win10-11/SHA256SUMS-win10-11.txt
+
+  build-win7-8:
+    name: Windows 7, 8 & 8.1 Legacy (64-bit / 32-bit)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Electron 22.3.27 & electron-builder 24 (Windows 7/8/8.1)
+        run: npm install --no-save --no-audit --no-fund electron@22.3.27 electron-builder@24
+
+      - name: Build web bundle for Electron (Chromium 108 target)
+        env:
+          ELECTRON_BUILD: "true"
+        run: npm run build
+
+      - name: Package Windows 7/8/8.1 EXEs (x64 & ia32 NSIS + Portable)
+        run: npx electron-builder --win --config electron-builder.win7.json --publish never
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $out = "release/win7-8/SHA256SUMS-win7-8.txt"
+          Get-ChildItem -Path "release/win7-8" -Filter "*.exe" | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $_.FullName).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Set-Content -Path $out -Encoding UTF8
+
+      - name: Upload Windows 7/8/8.1 build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solvane-windows-7-8
+          if-no-files-found: error
+          path: |
+            release/win7-8/*.exe
+            release/win7-8/SHA256SUMS-win7-8.txt
+
+  publish-release:
+    name: Publish to windows-releases Environment & GitHub Release
+    needs: [build-win10-11, build-win7-8]
+    runs-on: ubuntu-latest
+    environment:
+      name: windows-releases
+      url: https://github.com/${{ github.repository }}/releases/latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release version & tag
+        id: meta
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          INPUT_TAG="${{ inputs.release_tag }}"
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v${PKG_VERSION}"
+          fi
+          echo "version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Download all Windows build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+
+      - name: Combine SHA-256 checksums
+        run: |
+          cat dist-release/SHA256SUMS-win10-11.txt dist-release/SHA256SUMS-win7-8.txt | sort -k2 > dist-release/SHA256SUMS.txt
+          rm -f dist-release/SHA256SUMS-win10-11.txt dist-release/SHA256SUMS-win7-8.txt
+          ls -lh dist-release
+
+      - name: Generate release description and instructions
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          sed -e "s|__VERSION__|${VERSION}|g" -e "s|__TAG__|${TAG}|g" .github/RELEASE_TEMPLATE.md > dist-release/RELEASE_NOTES.md
+          cat dist-release/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish GitHub Release with downloadable EXEs
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: solvane Desktop ${{ steps.meta.outputs.tag }} (Windows 7 / 10 / 11)
+          body_path: dist-release/RELEASE_NOTES.md
+          draft: false
+          prerelease: false
+          make_latest: "true"
+          files: |
+            dist-release/*.exe
+            dist-release/SHA256SUMS.txt

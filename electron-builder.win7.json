@@ -1,0 +1,35 @@
+{
+  "appId": "com.solvane.windows.legacy",
+  "productName": "solvane",
+  "copyright": "Copyright © 2026 solvane",
+  "npmRebuild": false,
+  "directories": {
+    "output": "release/win7-8"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "package.json",
+    "!node_modules/**/*"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64", "ia32"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64", "ia32"]
+      }
+    ],
+    "artifactName": "solvane-${version}-win7-8-${arch}-${target}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "solvane"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SlateDesk — Windows Desktop Workspace",
+  "description": "A clean Windows desktop productivity suite with Markdown notes, task planner, focus timer, code snippet vault, and Electron .exe packaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

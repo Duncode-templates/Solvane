@@ -1,0 +1,35 @@
+{
+  "appId": "com.solvane.windows",
+  "productName": "solvane",
+  "copyright": "Copyright © 2026 solvane",
+  "npmRebuild": false,
+  "directories": {
+    "output": "release/win10-11"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "package.json",
+    "!node_modules/**/*"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64", "arm64"]
+      }
+    ],
+    "artifactName": "solvane-${version}-win10-11-${arch}-${target}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "solvane"
+  }
+}
