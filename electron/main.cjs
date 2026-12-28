@@ -192,6 +192,18 @@ function scheduleHiddenSurfActions(win, siteId, token) {
   );
 }
 
+function resolveAppIconPath() {
+  const rel = path.join(
+    'assets',
+    'aistudio',
+    'file_00000000f7049210b66650c4ae1bd0b4_ef1a3a95.png'
+  );
+  const distPath = path.join(__dirname, '..', 'dist', rel);
+  if (fs.existsSync(distPath)) return distPath;
+  const publicPath = path.join(__dirname, '..', 'public', rel);
+  return fs.existsSync(publicPath) ? publicPath : undefined;
+}
+
 function ensureSurfWindow() {
   if (surfWindow && !surfWindow.isDestroyed()) {
     return surfWindow;
@@ -203,6 +215,7 @@ function ensureSurfWindow() {
     show: surfVisible,
     skipTaskbar: !surfVisible,
     autoHideMenuBar: true,
+    icon: resolveAppIconPath(),
     title: 'solvane — Surf View',
     backgroundColor: '#FFFFFF',
     webPreferences: {
@@ -302,6 +315,7 @@ function createWindow() {
     minHeight: 640,
     frame: true,
     autoHideMenuBar: true,
+    icon: resolveAppIconPath(),
     backgroundColor: '#FAF7F4',
     show: false,
     webPreferences: {

@@ -6,7 +6,6 @@ import {
   Sun,
   RefreshCw,
   LogOut,
-  Zap,
 } from 'lucide-react';
 
 interface TerminalTitleBarProps {
@@ -43,8 +42,12 @@ export function TerminalTitleBar({
   return (
     <header className="h-16 shrink-0 select-none bg-white dark:bg-[#1B1714] text-[#181411] dark:text-[#FAF7F4] border-b-[1.5px] border-[#181411] dark:border-[#3D3128] px-6 flex items-center justify-between gap-6">
       <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-        <div className="w-8 h-8 rounded-lg bg-[#FF7A29] border-[1.5px] border-[#181411] flex items-center justify-center text-[#181411]">
-          <Zap className="w-4 h-4" strokeWidth={2.4} aria-hidden="true" />
+        <div className="w-9 h-9 rounded-xl bg-white border-[1.5px] border-[#181411] p-1 flex items-center justify-center overflow-hidden shadow-[0_2px_0_0_#181411]">
+          <img
+            src="./assets/aistudio/file_00000000f7049210b66650c4ae1bd0b4_ef1a3a95.png"
+            alt="solvane logo"
+            className="w-full h-full object-contain"
+          />
         </div>
         <span className="font-display text-xl font-bold tracking-tight">
           solvane

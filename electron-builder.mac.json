@@ -1,0 +1,31 @@
+{
+  "appId": "com.solvane.desktop",
+  "productName": "solvane",
+  "copyright": "Copyright © 2026 solvane",
+  "npmRebuild": false,
+  "directories": {
+    "output": "release/mac"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "package.json",
+    "!node_modules/**/*"
+  ],
+  "mac": {
+    "icon": "public/assets/aistudio/file_00000000f7049210b66650c4ae1bd0b4_ef1a3a95.png",
+    "category": "public.app-category.utilities",
+    "identity": null,
+    "target": [
+      {
+        "target": "dmg",
+        "arch": ["arm64", "x64"]
+      },
+      {
+        "target": "zip",
+        "arch": ["arm64", "x64"]
+      }
+    ],
+    "artifactName": "solvane-${version}-mac-${arch}.${ext}"
+  }
+}

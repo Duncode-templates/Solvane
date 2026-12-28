@@ -1,0 +1,34 @@
+{
+  "appId": "com.solvane.desktop",
+  "productName": "solvane",
+  "copyright": "Copyright © 2026 solvane",
+  "npmRebuild": false,
+  "directories": {
+    "output": "release/linux"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "package.json",
+    "!node_modules/**/*"
+  ],
+  "linux": {
+    "icon": "public/assets/aistudio/file_00000000f7049210b66650c4ae1bd0b4_ef1a3a95.png",
+    "category": "Utility",
+    "desktop": {
+      "Name": "solvane",
+      "Comment": "solvane desktop companion for background surfing and Oranges tracking"
+    },
+    "target": [
+      {
+        "target": "AppImage",
+        "arch": ["x64", "arm64"]
+      },
+      {
+        "target": "deb",
+        "arch": ["x64", "arm64"]
+      }
+    ],
+    "artifactName": "solvane-${version}-linux-${arch}.${ext}"
+  }
+}

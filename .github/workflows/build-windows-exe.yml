@@ -1,4 +1,4 @@
-name: Build & Publish solvane Windows Releases
+name: Build & Publish solvane Desktop Releases
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
   deployments: write
 
 concurrency:
-  group: windows-release-${{ github.ref }}
+  group: desktop-release-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -110,12 +110,96 @@ jobs:
             release/win7-8/*.exe
             release/win7-8/SHA256SUMS-win7-8.txt
 
+  build-macos:
+    name: macOS (Apple Silicon & Intel)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Electron 33 & electron-builder 25 (macOS)
+        run: npm install --no-save --no-audit --no-fund electron@33 electron-builder@25
+
+      - name: Build web bundle for Electron
+        env:
+          ELECTRON_BUILD: "true"
+        run: npm run build
+
+      - name: Package macOS DMG & ZIP (arm64 + x64)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --mac --config electron-builder.mac.json --publish never
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd release/mac
+          shasum -a 256 *.dmg *.zip > SHA256SUMS-mac.txt
+
+      - name: Upload macOS build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solvane-macos
+          if-no-files-found: error
+          path: |
+            release/mac/*.dmg
+            release/mac/*.zip
+            release/mac/SHA256SUMS-mac.txt
+
+  build-linux:
+    name: Linux (x64 & ARM64 AppImage / DEB)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Electron 33 & electron-builder 25 (Linux)
+        run: npm install --no-save --no-audit --no-fund electron@33 electron-builder@25
+
+      - name: Build web bundle for Electron
+        env:
+          ELECTRON_BUILD: "true"
+        run: npm run build
+
+      - name: Package Linux AppImage & DEB (x64 + arm64)
+        run: npx electron-builder --linux --config electron-builder.linux.json --publish never
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd release/linux
+          sha256sum *.AppImage *.deb > SHA256SUMS-linux.txt
+
+      - name: Upload Linux build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solvane-linux
+          if-no-files-found: error
+          path: |
+            release/linux/*.AppImage
+            release/linux/*.deb
+            release/linux/SHA256SUMS-linux.txt
+
   publish-release:
-    name: Publish to windows-releases Environment & GitHub Release
-    needs: [build-win10-11, build-win7-8]
+    name: Publish to desktop-releases Environment & GitHub Release
+    needs: [build-win10-11, build-win7-8, build-macos, build-linux]
     runs-on: ubuntu-latest
     environment:
-      name: windows-releases
+      name: desktop-releases
       url: https://github.com/${{ github.repository }}/releases/latest
     steps:
       - name: Checkout repository
@@ -136,7 +220,7 @@ jobs:
           echo "version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
-      - name: Download all Windows build artifacts
+      - name: Download all platform build artifacts
         uses: actions/download-artifact@v4
         with:
           path: dist-release
@@ -144,8 +228,8 @@ jobs:
 
       - name: Combine SHA-256 checksums
         run: |
-          cat dist-release/SHA256SUMS-win10-11.txt dist-release/SHA256SUMS-win7-8.txt | sort -k2 > dist-release/SHA256SUMS.txt
-          rm -f dist-release/SHA256SUMS-win10-11.txt dist-release/SHA256SUMS-win7-8.txt
+          cat dist-release/SHA256SUMS-*.txt | sort -k2 > dist-release/SHA256SUMS.txt
+          rm -f dist-release/SHA256SUMS-*.txt
           ls -lh dist-release
 
       - name: Generate release description and instructions
@@ -156,15 +240,19 @@ jobs:
           sed -e "s|__VERSION__|${VERSION}|g" -e "s|__TAG__|${TAG}|g" .github/RELEASE_TEMPLATE.md > dist-release/RELEASE_NOTES.md
           cat dist-release/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publish GitHub Release with downloadable EXEs
+      - name: Publish GitHub Release with downloadable installers
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: solvane Desktop ${{ steps.meta.outputs.tag }} (Windows 7 / 10 / 11)
+          name: solvane Desktop ${{ steps.meta.outputs.tag }} (Windows / macOS / Linux)
           body_path: dist-release/RELEASE_NOTES.md
           draft: false
           prerelease: false
           make_latest: "true"
           files: |
             dist-release/*.exe
+            dist-release/*.dmg
+            dist-release/*.zip
+            dist-release/*.AppImage
+            dist-release/*.deb
             dist-release/SHA256SUMS.txt

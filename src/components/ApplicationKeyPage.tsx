@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyRound, Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
 
 interface ApplicationKeyPageProps {
   loading: boolean;
@@ -39,8 +39,12 @@ export function ApplicationKeyPage({
     <main className="flex-1 w-full min-h-0 flex items-center justify-center p-4 sm:p-8 bg-[#FAF7F4] dark:bg-[#161311]">
       <section className="w-full max-w-md sm:max-w-lg mx-auto bg-white dark:bg-[#211C18] border-[1.5px] border-[#181411] dark:border-[#47362B] rounded-2xl p-6 sm:p-10 shadow-[0_5px_0_0_#181411] dark:shadow-[0_5px_0_0_#0A0807]">
         <div className="text-center space-y-3 mb-7">
-          <div className="w-12 h-12 rounded-full bg-[#FF7A29] border-[1.5px] border-[#181411] text-[#181411] flex items-center justify-center mx-auto shadow-[0_2px_0_0_#181411]">
-            <KeyRound className="w-5 h-5" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-2xl bg-white border-[1.5px] border-[#181411] p-2 flex items-center justify-center mx-auto shadow-[0_3px_0_0_#181411]">
+            <img
+              src="./assets/aistudio/file_00000000f7049210b66650c4ae1bd0b4_ef1a3a95.png"
+              alt="solvane logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="font-display text-xl sm:text-2xl font-bold text-[#181411] dark:text-[#FAF7F4] tracking-tight">
             Add Application Key

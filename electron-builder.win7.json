@@ -13,6 +13,7 @@
     "!node_modules/**/*"
   ],
   "win": {
+    "icon": "public/assets/aistudio/file_00000000f7049210b66650c4ae1bd0b4_ef1a3a95.png",
     "target": [
       {
         "target": "nsis",
@@ -22,17 +23,14 @@
         "target": "portable",
         "arch": ["x64", "ia32"]
       }
-    ]
+    ],
+    "artifactName": "solvane-${version}-win7-8-${arch}-${target}.${ext}"
   },
   "nsis": {
-    "artifactName": "solvane-${version}-win7-8-${arch}-setup.${ext}",
     "oneClick": false,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "shortcutName": "solvane"
-  },
-  "portable": {
-    "artifactName": "solvane-${version}-win7-8-${arch}-portable.${ext}"
   }
 }
