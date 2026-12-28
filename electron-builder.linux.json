@@ -15,6 +15,7 @@
   "linux": {
     "icon": "public/assets/aistudio/file_00000000f7049210b66650c4ae1bd0b4_ef1a3a95.png",
     "category": "Utility",
+    "maintainer": "solvane <faithsmart83@gmail.com>",
     "desktop": {
       "Name": "solvane",
       "Comment": "solvane desktop companion for background surfing and Oranges tracking"

@@ -3,6 +3,10 @@
   "description": "solvane — Cross-platform desktop companion (Windows, macOS, Linux) for background surfing, Oranges balance tracking, and single-IP session protection.",
   "private": true,
   "version": "1.0.0",
+  "author": {
+    "name": "solvane",
+    "email": "faithsmart83@gmail.com"
+  },
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
